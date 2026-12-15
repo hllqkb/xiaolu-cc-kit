@@ -39,15 +39,18 @@ jobs:
           for f in autowork/claude-autowork/launchd/*.plist; do plutil -lint "$f"; done
 
       - name: Xiaolu status line tests
-        run: node --test tests/
+        if: ${{ !cancelled() }}
+        run: node --test tests/xiaolu.test.mjs
 
       - name: claude-autowork tests
+        if: ${{ !cancelled() }}
         working-directory: autowork/claude-autowork
         run: |
           python3 -m pip install -q pytest
           python3 -m pytest
 
       - name: Install into a scratch home
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           for flags in "--no-plugins" "--bundled-plugins --no-zsh --autowork"; do
