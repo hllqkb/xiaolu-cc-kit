@@ -939,36 +939,6 @@
     ]
   },
   "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "hooks": [
@@ -999,74 +969,6 @@
           }
         ],
         "matcher": "Edit|Write|MultiEdit|NotebookEdit"
-      },
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "command": "\"__HOME__/.config/iterm2/it2\" handle-agent-hook",
-            "type": "command"
-          }
-        ]
       }
     ]
   }
