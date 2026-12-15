@@ -137,7 +137,7 @@ bash install.sh
 
 1. 完全退出再打开 iTerm2。设置 → 描述文件 → 选「白鹭」→ 其他操作 → 设为默认。
 2. 重启 Claude Code，`/plugin` 里确认三个插件是启用的，`/theme` 里是 `bailu`。
-3. iTerm2 第一次看到 Claude Code 会弹「Claude Code Integration」向导。里面「Auto-Enter Workgroup」这一步跳过：装了的话，每次进 `cc` 窗口顶上都会多出 Chat / Diff / Code Review 一栏。白鹭描述文件不带这两条触发器，也故意没设 `Rewritable`，向导加不进去；代价是在 iTerm2 设置里改白鹭不会保存，要改就直接改 `~/Library/Application Support/iTerm2/DynamicProfiles/白鹭.json`。别的描述文件已经被加上的，到 设置 → 描述文件 → 高级 → 触发器 里删掉 Enter Workgroup 和 Exit Workgroup 两条，新开窗口生效。
+3. iTerm2 第一次看到 Claude Code 会弹「Claude Code Integration」向导。里面开 Python API 那一步要做（没走向导就到 设置 → 通用 → Magic 勾上 Enable Python API）：标签页状态的钩子和 agent teams 分窗格用的 `it2` 靠它连 iTerm2。「Auto-Enter Workgroup」这一步跳过：装了的话，每次进 `cc` 窗口顶上都会多出 Chat / Diff / Code Review 一栏。白鹭描述文件不带这两条触发器，也故意没设 `Rewritable`，向导加不进去；代价是在 iTerm2 设置里改白鹭不会保存，要改就直接改 `~/Library/Application Support/iTerm2/DynamicProfiles/白鹭.json`。别的描述文件已经被加上的，到 设置 → 描述文件 → 高级 → 触发器 里删掉 Enter Workgroup 和 Exit Workgroup 两条，新开窗口生效。
 4. 要用别家模型：`cc dp setup`、`cc gm setup`、`cc gp setup` 各跑一次，填 base URL、模型名和 key。key 存在钥匙串里，不落盘。
 
 ## zsh 里多了什么
