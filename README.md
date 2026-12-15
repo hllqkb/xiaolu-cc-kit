@@ -18,6 +18,10 @@
 
 ## 小鹭长什么样
 
+![真实截图](docs/images/screenshot.png)
+
+真实截图（会话内容和标签名打了码）。下面是各个状态的示意：
+
 ![状态栏示意](docs/images/statusline-preview.svg)
 
 小鹭接在 [claude-hud](https://github.com/jarrodwatts/claude-hud) 第一行末尾；没装 claude-hud 就自己占一行。从上到下第一个命中的算数：

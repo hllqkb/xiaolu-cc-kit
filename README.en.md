@@ -14,6 +14,8 @@ An iTerm2 + Claude Code CLI setup exported from a Mac in daily use. macOS only. 
 
 <br clear="right">
 
+![Screenshot](docs/images/screenshot.png)
+
 ![Status line preview](docs/images/statusline-preview.svg)
 
 Xiaolu's lines are in Chinese; edit [`claude/statusline-xiaolu.mjs`](claude/statusline-xiaolu.mjs) to change them.
