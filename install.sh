@@ -126,7 +126,6 @@ for u in it2 cc-status; do
     run ln -s "$ITERM_UTIL/$u" "$HOME/.config/iterm2/$u"
   fi
 done
-[ -e "$HOME/.config/iterm2/it2" ] || [ "$DRY" = 1 ] || say "  提醒：$HOME/.config/iterm2/it2 没建成（iTerm2 版本低于 3.7 没有 it2），标签页的 Claude 状态不会更新，其他不受影响"
 
 if [ "$ZSH" = 1 ]; then
   say "== 4. zsh：cc 启动器和终端增强"

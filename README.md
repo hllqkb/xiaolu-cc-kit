@@ -108,7 +108,7 @@ brew install --cask iterm2 font-lxgw-wenkai
 brew install node fzf eza bat
 ```
 
-再装 Claude Code 并登录一次（`claude` 能进去就行），然后退出。iTerm2 要 3.7 以上，标签页上的 Claude 状态靠它自带的 `it2`。
+再装 Claude Code 并登录一次（`claude` 能进去就行），然后退出。iTerm2 要 3.7 以上。
 
 ```bash
 git clone https://github.com/hllqkb/xiaolu-cc-kit.git
@@ -137,7 +137,7 @@ bash install.sh
 
 1. 完全退出再打开 iTerm2。设置 → 描述文件 → 选「白鹭」→ 其他操作 → 设为默认。
 2. 重启 Claude Code，`/plugin` 里确认三个插件是启用的，`/theme` 里是 `bailu`。
-3. iTerm2 第一次看到 Claude Code 会弹「Claude Code Integration」向导。里面开 Python API 那一步要做（没走向导就到 设置 → 通用 → Magic 勾上 Enable Python API）：标签页状态的钩子和 agent teams 分窗格用的 `it2` 靠它连 iTerm2。「Auto-Enter Workgroup」这一步跳过：装了的话，每次进 `cc` 窗口顶上都会多出 Chat / Diff / Code Review 一栏。白鹭描述文件不带这两条触发器，也故意没设 `Rewritable`，向导加不进去；代价是在 iTerm2 设置里改白鹭不会保存，要改就直接改 `~/Library/Application Support/iTerm2/DynamicProfiles/白鹭.json`。别的描述文件已经被加上的，到 设置 → 描述文件 → 高级 → 触发器 里删掉 Enter Workgroup 和 Exit Workgroup 两条，新开窗口生效。
+3. iTerm2 第一次看到 Claude Code 会弹「Claude Code Integration」向导。标签页上的 Claude 状态靠这个向导装的钩子和 Python API，本包不带这组钩子，想要就在向导里装。「Auto-Enter Workgroup」这一步跳过：装了的话，每次进 `cc` 窗口顶上都会多出 Chat / Diff / Code Review 一栏。白鹭描述文件不带这两条触发器，也故意没设 `Rewritable`，向导加不进去；代价是在 iTerm2 设置里改白鹭不会保存，要改就直接改 `~/Library/Application Support/iTerm2/DynamicProfiles/白鹭.json`。别的描述文件已经被加上的，到 设置 → 描述文件 → 高级 → 触发器 里删掉 Enter Workgroup 和 Exit Workgroup 两条，新开窗口生效。
 4. 要用别家模型：`cc dp setup`、`cc gm setup`、`cc gp setup` 各跑一次，填 base URL、模型名和 key。key 存在钥匙串里，不落盘。
 
 ## zsh 里多了什么
@@ -151,7 +151,7 @@ bash install.sh
 - 外观：`theme: custom:bailu`、全屏界面、状态栏（小鹭加 claude-hud）、118 条转圈小提示和 689 条中文转圈动词。
 - 模型：默认 `fable`，子 agent 用 `claude-sonnet-5-5`，agent teams 已开。不想要就改 `model` 和 `env`。
 - 通知走 iTerm2 自带的，切走窗口才弹。
-- 钩子：iTerm2 的 `it2 handle-agent-hook`（更新标签页状态），加四个拦截脚本：
+- 钩子：四个拦截脚本。iTerm2 更新标签页状态的 `it2 handle-agent-hook` 不带，由 iTerm2 自己的向导装：
 
   | 脚本 | 拦什么 |
   | --- | --- |
