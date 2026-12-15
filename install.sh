@@ -62,7 +62,13 @@ say "== 1. 检查环境"
 command -v python3 >/dev/null || { say "缺 python3（装 Xcode 命令行工具：xcode-select --install）"; exit 1; }
 [ -d /Applications/iTerm.app ] || say "  提醒：没找到 /Applications/iTerm.app，iTerm2 相关配置装了也要等你装好 iTerm2 才生效"
 command -v claude >/dev/null || say "  提醒：没找到 claude 命令，先装 Claude Code 并登录，插件那步会跳过"
-[ -x /opt/homebrew/bin/node ] || say "  提醒：没找到 /opt/homebrew/bin/node，状态栏要用它（brew install node）"
+# 状态栏用绝对路径调 node：先认 Homebrew 的，没有就用 PATH 里找到的（Intel Mac、nvm 等）
+NODE=/opt/homebrew/bin/node
+[ -x "$NODE" ] || NODE="$(command -v node || true)"
+if [ -z "$NODE" ]; then
+  NODE=/opt/homebrew/bin/node
+  say "  提醒：没找到 node，状态栏要用它（brew install node），装好后重跑本脚本"
+fi
 ls "$HOME/Library/Fonts" /Library/Fonts 2>/dev/null | grep -qi 'LXGWWenKaiMono' || say "  提醒：没装霞鹜文楷等宽字体（brew install --cask font-lxgw-wenkai）"
 
 say "== 2. Claude Code 配置：${CLAUDE}"
@@ -81,10 +87,10 @@ if [ -e "$CLAUDE/settings.json" ]; then
 fi
 if [ "$DRY" = 0 ]; then
   mkdir -p "$CLAUDE"
-  python3 -I - "$KIT/claude/settings.json" "$CLAUDE/settings.json" "$HOME" <<'PY'
+  python3 -I - "$KIT/claude/settings.json" "$CLAUDE/settings.json" "$HOME" "$NODE" <<'PY'
 import json, os, sys
-kit_path, dst, home = sys.argv[1:4]
-kit = json.loads(open(kit_path, encoding="utf-8").read().replace("__HOME__", home))
+kit_path, dst, home, node = sys.argv[1:5]
+kit = json.loads(open(kit_path, encoding="utf-8").read().replace("__HOME__", home).replace("__NODE__", node))
 cur = json.load(open(dst, encoding="utf-8")) if os.path.exists(dst) else {}
 
 def merge(a, b):

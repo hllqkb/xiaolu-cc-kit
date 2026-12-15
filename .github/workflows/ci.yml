@@ -58,7 +58,7 @@ jobs:
             HOME="$home" bash install.sh --dry-run $flags >/dev/null
             HOME="$home" bash install.sh $flags
             HOME="$home" bash install.sh $flags   # 重复运行不能坏
-            python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); assert s["theme"]=="custom:bailu" and "__HOME__" not in json.dumps(s)' "$home/.claude/settings.json"
+            python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); assert s["theme"]=="custom:bailu" and "__HOME__" not in json.dumps(s) and "__NODE__" not in json.dumps(s)' "$home/.claude/settings.json"
             test -f "$home/.claude/statusline-xiaolu.mjs"
             test -f "$home/.claude/scripts/safety_check.py"
             test -f "$home/.claude/skills/todo-and-reminders/SKILL.md"

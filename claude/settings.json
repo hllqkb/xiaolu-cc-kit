@@ -896,7 +896,7 @@
     ]
   },
   "statusLine": {
-    "command": "/opt/homebrew/bin/node \"$HOME/.claude/statusline-xiaolu.mjs\"",
+    "command": "\"__NODE__\" \"$HOME/.claude/statusline-xiaolu.mjs\"",
     "refreshInterval": 300,
     "type": "command"
   },
