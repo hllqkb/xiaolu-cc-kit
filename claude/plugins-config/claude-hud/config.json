@@ -1,0 +1,42 @@
+{
+  "display": {
+    "showTools": false,
+    "showAgents": true,
+    "showTodos": true,
+    "showDuration": true,
+    "showConfigCounts": false,
+    "showTokenBreakdown": true,
+    "showUsage": true,
+    "showEffortLevel": true,
+    "showPromptCache": false,
+    "showCacheHitRate": false,
+    "showCompactions": true,
+    "usagePace": true,
+    "showAgentEffort": true,
+    "showSkills": false,
+    "showMcp": false,
+    "showAuth": true,
+    "showAuthUser": true,
+    "authUserLength": 0,
+    "showProject": false,
+    "showSessionTokens": false
+  },
+  "gitStatus": {
+    "enabled": true,
+    "showDirty": true,
+    "showAheadBehind": true,
+    "showFileStats": false
+  },
+  "colors": {
+    "context": "#34352e",
+    "usage": "#34352e",
+    "warning": "#b0803a",
+    "usageWarning": "#aa533b",
+    "critical": "#aa533b",
+    "model": "#aa533b",
+    "project": "#34352e",
+    "git": "#6b6b61",
+    "gitBranch": "#34352e",
+    "label": "#6b6b61"
+  }
+}

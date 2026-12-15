@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.hllqk.hands-ek</string>
+	<key>CFBundleName</key>
+	<string>hands-ek</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>hands 要读提醒事项的重复规则，显示在 Obsidian 的 hands 看板上</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>hands 要读提醒事项的重复规则，显示在 Obsidian 的 hands 看板上</string>
+</dict>
+</plist>

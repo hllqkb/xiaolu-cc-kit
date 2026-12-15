@@ -1,0 +1,13 @@
+[project]
+name = "claude-autowork"
+version = "0.1.0"
+description = "launchd jobs that wake Claude Code to work"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="368" viewBox="0 0 860 368" font-family="'LXGW WenKai Mono', 'PingFang SC', 'Noto Sans CJK SC', monospace" font-size="17">
+<rect width="860" height="368" rx="12" fill="#f6f1e7" stroke="#ddd3c2"/>
+<text x="28" y="38" fill="#8f897d" font-size="14">状态栏第一行末尾（示意图，按代码里的台词画的）</text>
+<line x1="28" y1="52" x2="832" y2="52" stroke="#ddd3c2"/>
+<text x="28" y="88"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(＾ｖ＾)</tspan><tspan fill="#6b6b61" dx="10">元气满满</tspan></text>
+<text x="832" y="88" text-anchor="end" fill="#8f897d" font-size="14">平时，上下文用得不多</text>
+<text x="28" y="128"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(・ｏ・)ｂ</tspan><tspan fill="#6b6b61" dx="10">在跑 Bash</tspan></text>
+<text x="832" y="128" text-anchor="end" fill="#8f897d" font-size="14">有工具正在跑</text>
+<text x="28" y="168"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(；・ｖ・)</tspan><tspan fill="#6b6b61" dx="10">绷不住了，报错了</tspan></text>
+<text x="832" y="168" text-anchor="end" fill="#8f897d" font-size="14">上一个工具报错</text>
+<text x="28" y="208"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(＞＿＜)</tspan><tspan fill="#6b6b61" dx="10">脑子快装满了</tspan></text>
+<text x="832" y="208" text-anchor="end" fill="#8f897d" font-size="14">上下文用到 80%</text>
+<text x="28" y="248"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(Ｔ＿Ｔ)</tspan><tspan fill="#6b6b61" dx="10">力竭了</tspan></text>
+<text x="832" y="248" text-anchor="end" fill="#8f897d" font-size="14">5 小时额度用到 90%</text>
+<text x="28" y="288"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(－＿－)zzZ</tspan><tspan fill="#6b6b61" dx="10">该睡啦</tspan></text>
+<text x="832" y="288" text-anchor="end" fill="#8f897d" font-size="14">凌晨 1 点到 6 点</text>
+<text x="28" y="328"><tspan fill="#aa533b">小鹭</tspan><tspan fill="#34352e" dx="10">(－ｖ－)</tspan><tspan fill="#6b6b61" dx="10">等你回来</tspan></text>
+<text x="832" y="328" text-anchor="end" fill="#8f897d" font-size="14">离开 30 分钟</text>
+</svg>

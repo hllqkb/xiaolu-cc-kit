@@ -1,0 +1,20 @@
+--- local-patches/prismantis-0.54.0-render.tsx.orig	2026-12-11 18:00:06
++++ cache/prismantis/prismantis/0.54.0/hooks/render.tsx	2026-12-11 18:14:10
+@@ -2087,7 +2087,7 @@
+ 
+ const toolLayout = (el: ElementTable, style: Style, columns: number, label: string, color: string | undefined, running: boolean, text: RenderElement) => {
+   const { Box, Text } = el
+-  if (style.toolStyle !== "chat") return <Box flexDirection="row">{toolGutter(el, style, color, running)}{text}</Box>
++  if (style.toolStyle !== "chat") return <Box flexDirection="row" width="100%">{toolGutter(el, style, color, running)}<Box flexShrink={1} minWidth={0}>{text}</Box></Box>
+   const w = Math.min(width(label) + 2, Math.max(20, Math.floor(columns * 0.6)))
+   return (
+     <Box flexDirection="row" justifyContent="flex-end" width="100%">
+@@ -4460,7 +4460,7 @@
+   const hebrew = lines.some(l => l?.base === 'R')
+   const rtl = hebrew && !mirrored(style)
+   const body = (
+-    <Box flexDirection="column" {...(rtl ? { alignItems: 'flex-end' as const } : {})}>
++    <Box flexDirection="column" {...(rtl || (isChatPrompt(style) && style.promptAlign !== 'left') ? { alignItems: 'flex-end' as const } : {})}>
+       {rows.map((line, i) => {
+         const pasted = own(line)
+         if (pasted !== undefined) return paste!(pasted, `paste${i}`)
