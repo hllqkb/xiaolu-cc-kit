@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "plugins": {
+    "claude-hud@claude-hud": [
+      {
+        "scope": "user",
+        "installPath": "__HOME__/.claude/plugins/cache/claude-hud/claude-hud/0.15.5",
+        "version": "0.15.5",
+        "installedAt": "2026-11-24T17:14:22.723Z",
+        "lastUpdated": "2026-11-24T17:14:22.723Z",
+        "gitCommitSha": "5fc08cbb610a7439993e40124637cbe193d60ea3",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
+      }
+    ],
+    "prismantis@prismantis": [
+      {
+        "scope": "user",
+        "installPath": "__HOME__/.claude/plugins/cache/prismantis/prismantis/0.54.0",
+        "version": "0.54.0",
+        "installedAt": "2026-12-11T09:29:58.824Z",
+        "lastUpdated": "2026-12-11T09:29:58.824Z",
+        "entryDeclarations": {
+          "strict": true,
+          "sourceIsExternal": true
+        }
+      }
+    ],
+    "last30days@last30days-skill": [
+      {
+        "scope": "user",
+        "installPath": "__HOME__/.claude/plugins/cache/last30days-skill/last30days/4.10.0",
+        "version": "4.10.0",
+        "installedAt": "2026-12-13T09:21:20.124Z",
+        "lastUpdated": "2026-12-13T09:21:20.124Z",
+        "gitCommitSha": "2f6d2437a734eb96b99efe5e6f6ae3c86ac461f7",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
+      }
+    ]
+  }
+}

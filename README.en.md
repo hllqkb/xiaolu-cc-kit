@@ -54,4 +54,4 @@ Files that differ are backed up to `~/.claude/kit-backup-<time>/` first. The ful
 
 ## License
 
-[MIT](LICENSE). Third-party credits are listed at the end of the Chinese README.
+[MIT](LICENSE) for this repository's own code, palette and artwork. `plugins/` holds copies of other people's plugins for offline install (`bash install.sh --bundled-plugins`); they stay under their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

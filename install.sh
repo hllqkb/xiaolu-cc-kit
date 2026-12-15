@@ -2,6 +2,7 @@
 # xiaolu-cc-kit 安装脚本。用法见 README.md。
 #   bash install.sh --dry-run          只打印要做什么
 #   bash install.sh                    装 Claude Code 配置、iTerm2 主题、zsh 启动器，联网装插件
+#   bash install.sh --bundled-plugins  不联网，直接用包里带的插件副本
 #   bash install.sh --no-plugins       不碰插件
 #   bash install.sh --no-zsh           不改 ~/.zshrc
 #   bash install.sh --cswap            另外装 claude-swap 1.5.0 和菜单栏自动切号服务
@@ -13,6 +14,7 @@ DRY=0; PLUGINS=online; ZSH=1; CSWAP=0; AUTOWORK=0
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
+    --bundled-plugins) PLUGINS=bundled ;;
     --no-plugins) PLUGINS=none ;;
     --no-zsh) ZSH=0 ;;
     --cswap) CSWAP=1 ;;
@@ -137,6 +139,37 @@ if [ "$ZSH" = 1 ]; then
   done
 fi
 
+register_bundled() {
+  python3 -I - "$KIT/plugins/installed_entries.json" "$CLAUDE/plugins/installed_plugins.json" "$HOME" <<'PY'
+import json, os, sys
+src, dst, home = sys.argv[1:4]
+kit = json.loads(open(src, encoding="utf-8").read().replace("__HOME__", home))
+cur = json.load(open(dst, encoding="utf-8")) if os.path.exists(dst) else {"version": kit["version"], "plugins": {}}
+for name, entries in kit["plugins"].items():
+    if name in cur.get("plugins", {}):
+        print("  已登记过，保留你原来的：", name)
+        continue
+    cur.setdefault("plugins", {})[name] = entries
+    print("  登记", name, entries[0]["version"])
+with open(dst, "w", encoding="utf-8") as f:
+    json.dump(cur, f, indent=2)
+    f.write("\n")
+PY
+}
+
+copy_bundled() {  # $1 = 市场/插件/版本
+  local rel="$1"
+  if [ -d "$CLAUDE/plugins/cache/$rel" ]; then
+    say "  已有 ${rel}，不覆盖"
+  else
+    run mkdir -p "$CLAUDE/plugins/cache/$(dirname "$rel")"
+    run cp -R "$KIT/plugins/$rel" "$CLAUDE/plugins/cache/$rel"
+    say "  放入 $rel"
+  fi
+}
+
+BUNDLED="claude-hud/claude-hud/0.15.5 prismantis/prismantis/0.54.0 last30days-skill/last30days/4.10.0"
+
 case "$PLUGINS" in
   online)
     say "== 5. 插件（联网装）"
@@ -145,19 +178,24 @@ case "$PLUGINS" in
         run claude plugin marketplace add "$m" || say "  市场 $m 没加上（已加过也会报这个，可忽略）"
       done
       for p in claude-hud@claude-hud prismantis@prismantis last30days@last30days-skill; do
-        run claude plugin install "$p" || say "  $p 没装上：进 Claude Code 用 /plugin 手动装"
+        run claude plugin install "$p" || say "  $p 没装上：进 Claude Code 用 /plugin 手动装，或重跑时加 --bundled-plugins"
       done
       # prismantis 有两处本地补丁（工具行不超出窗口、靠右提问框里的字也靠右），只在版本对得上时盖
       PR="$CLAUDE/plugins/cache/prismantis/prismantis/0.54.0/hooks/render.tsx"
       if [ -f "$PR" ]; then
-        put "$KIT/patches/prismantis-0.54.0-render.tsx" "$PR"
+        put "$KIT/plugins/prismantis/prismantis/0.54.0/hooks/render.tsx" "$PR"
         say "  prismantis 0.54.0 已换成带补丁的 render.tsx"
       elif [ "$DRY" = 0 ]; then
         say "  装到的 prismantis 不是 0.54.0，没打补丁；补丁在 $CLAUDE/plugins/local-patches/"
       fi
     else
-      say "  没有 claude 命令，跳过。装好 Claude Code 后重跑"
+      say "  没有 claude 命令，跳过。装好 Claude Code 后重跑，或加 --bundled-plugins"
     fi
+    ;;
+  bundled)
+    say "== 5. 插件（用包里的副本，不联网）"
+    for rel in $BUNDLED; do copy_bundled "$rel"; done
+    if [ "$DRY" = 0 ]; then register_bundled; else say "  [预览] 往 installed_plugins.json 登记 3 个插件"; fi
     ;;
   none) say "== 5. 插件：跳过" ;;
 esac

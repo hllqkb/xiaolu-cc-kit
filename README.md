@@ -90,11 +90,12 @@ bash install.sh
 1. Claude Code：主题、小鹭状态栏脚本、白鹭外观 mod、两个安全钩子脚本放进 `~/.claude/`；`settings.json` 是合并，你原有的键保留，包里有的键以包里为准。
 2. iTerm2：白鹭描述文件放进 DynamicProfiles，配色和小鹭背景图放进 `~/.config/iterm2-bailu/`。
 3. zsh：`~/.config/cc-kit/kit.zsh`，并在 `~/.zshrc` 末尾加一行 source。
-4. 插件：联网装 claude-hud、prismantis、last30days 三个。
+4. 插件：联网装 claude-hud、prismantis、last30days 三个；没网就加 `--bundled-plugins` 用包里的副本。
 5. prismantis 装到的正好是 0.54.0 时，换成带两处补丁的 `render.tsx`（工具输出行不超出窗口、靠右的提问框里短行也靠右）。
 
 | 参数 | 作用 |
 | --- | --- |
+| `--bundled-plugins` | 不联网，直接用包里 `plugins/` 下的三个插件副本（claude-hud 0.15.5、打过补丁的 prismantis 0.54.0、last30days 4.10.0） |
 | `--no-plugins` | 不碰插件 |
 | `--no-zsh` | 不改 `~/.zshrc` |
 | `--cswap` | 装 [claude-swap](https://github.com/realiti4/claude-swap) 1.5.0（多账号自动切换）和它的菜单栏常驻服务，要先 `brew install uv` |
@@ -150,7 +151,8 @@ Linear 票打上 `ready-for-agent` 标签、Mac「提醒事项」到点、每天
 
 ## 已知情况
 
-- 安装脚本只在作者机器和一个假的家目录里跑过，没有在第二台真机上装过。开源前删掉了离线插件包和导入整份 iTerm2 偏好这两个选项，改完只做了语法检查，没有重新跑一遍。
+- 安装脚本只在作者机器和一个假的家目录里跑过，没有在第二台真机上装过。开源前删掉了导入整份 iTerm2 偏好的选项，改完只做了语法检查，没有重新跑一遍。
+- `--bundled-plugins` 是直接往 `installed_plugins.json` 登记，如果 `/plugin` 里看不到，就在 Claude Code 里手动装：`/plugin marketplace add jarrodwatts/claude-hud`、`NahumLitvin/prismantis`、`mvanhorn/last30days-skill`，再 `/plugin install` 对应插件。
 - claude-autowork 没有在作者以外的环境装过，开源前把路径和名字换成了通用的，测试没有重跑。
 - prismantis 的补丁只对 0.54.0。装到别的版本时不打补丁，补丁原文在 `claude/plugins-config/local-patches/`。
 - 字体没装时 iTerm2 会退回系统默认等宽字体，中文会对不齐。
@@ -161,12 +163,12 @@ Linear 票打上 `ready-for-agent` 标签、Mac「提醒事项」到点、每天
 
 ## 致谢和许可
 
-本仓库自己的代码、配色和小鹭立绘按 [MIT](LICENSE) 给。立绘是 AI 生成的原创角色。
+本仓库自己的代码、配色和小鹭立绘按 [MIT](LICENSE) 给。立绘是 AI 生成的原创角色。`plugins/` 下是别人的插件副本，版权归原作者，清单和各自的许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 用到或带上的别人的东西：
 
-- [claude-hud](https://github.com/jarrodwatts/claude-hud)（MIT）：状态栏主体，联网安装，包里只带配色配置和它的启动文件。
-- [prismantis](https://github.com/NahumLitvin/prismantis)（MIT，Nahum Litvin）：回复渲染，联网安装；`patches/prismantis-0.54.0-render.tsx` 是它 0.54.0 的 `render.tsx` 加两处改动，许可见 `patches/LICENSE-prismantis`。
-- [last30days-skill](https://github.com/mvanhorn/last30days-skill)：联网安装。
+- [claude-hud](https://github.com/jarrodwatts/claude-hud)（MIT，Jarrod Watts）：状态栏主体，包里带 0.15.5 的副本。
+- [prismantis](https://github.com/NahumLitvin/prismantis)（MIT，Nahum Litvin）：回复渲染，包里带 0.54.0 的副本，`hooks/render.tsx` 有两处改动。
+- [last30days-skill](https://github.com/mvanhorn/last30days-skill)（MIT，Matt Van Horn）：包里带 4.10.0 的副本。
 - 转圈动词来自 [claude-spinner-zh](https://github.com/UreMySunshine/claude-spinner-zh)（MIT），转圈小提示来自 [claude-code-spinner-tips](https://github.com/dongsheng123132/claude-code-spinner-tips)（MIT）。
 - 白鹭配色单独的仓库在 [bailu-theme](https://github.com/hllqkb/bailu-theme)。字体是[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)，不随包分发。
