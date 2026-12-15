@@ -9,7 +9,7 @@
 - **小鹭**：住在 Claude Code 状态栏里的看板娘，按上下文占用、额度、报错和时间换表情和台词。纯规则，不调模型，不花 token。
 - **白鹭主题**：宣纸米色底、朱红主色，深色模式自动换夜墨配色。iTerm2 和 Claude Code 用同一套颜色。
 - **cc 启动器**：`cc` 进 Claude Code，`cc dp` / `cc gm` / `cc gp` 换别家模型跑；iTerm2 新标签自动进 `cc`。
-- **两个安全钩子**：拦 `rm -rf ~` 这类危险命令，拦前台干等。
+- **四个钩子**：拦 `rm -rf ~` 这类危险命令、拦前台干等、拦 AI 替你发 Slack、拦 AppleScript 用字符串造日期。
 - **claude-autowork**（可选）：一组 launchd 定时任务，到点叫醒 Claude 自己干活，干完把会话交到 iTerm2 新标签。
 
 只支持 macOS。包里没有任何密钥和账号。
@@ -37,7 +37,35 @@
 | 离开 30 分钟 | 等你回来 / 不急，我在这 / 歇够了就接着干 |
 | 其余 | 认真干活中 / 稳稳推进 / 元气满满 / 今天也加油 |
 
-台词和表情都在 [`claude/statusline-xiaolu.mjs`](claude/statusline-xiaolu.mjs) 里，一百多行，想改直接改。表情只用全角字符和 ASCII，在霞鹜文楷等宽字体里不会叠字。
+表情只用全角字符和 ASCII，在霞鹜文楷等宽字体里不会叠字。
+
+### 改名字、台词和作息
+
+不用碰代码。建一个 `~/.claude/xiaolu.config.json`，只写要改的键，其余用默认值；配置写错了也只是退回默认，不会让状态栏空掉。样例在 [`claude/xiaolu.config.example.json`](claude/xiaolu.config.example.json)。
+
+```json
+{
+  "name": "阿鹭",
+  "workStart": "09:00",
+  "lunch": ["12:00", "13:00"],
+  "night": ["00:30", "06:00"],
+  "off": ["dirtyMain"],
+  "lines": {
+    "quota5h": "额度见底了",
+    "fresh": ["元气满满", "今天也加油"]
+  }
+}
+```
+
+| 键 | 意思 | 默认 |
+| --- | --- | --- |
+| `name` | 她叫什么 | 小鹭 |
+| `workStart` | 这个点之后当天第一个会话说开工 | `10:30` |
+| `lunch`、`dinner`、`night` | 午饭、晚饭、该睡的时间段，可以跨零点 | `12:00`-`13:30`、`18:30`-`19:30`、`01:00`-`06:00` |
+| `off` | 不想要的状态，写 `lines` 里的键名 | 空 |
+| `lines` | 每个状态的台词，一句或一组（一组的每 5 分钟换一句） | 见上表 |
+
+`lines` 的键：`quota5h`、`contextFull`、`error`、`night`、`nightLong`、`quotaWeek`、`dirtyMain`、`tool`（`{tool}` 会换成工具名）、`contextHalf`、`firstOfDay`、`lunch`、`dinner`、`idle`、`working`、`fresh`。表情和判断顺序在 [`claude/statusline-xiaolu.mjs`](claude/statusline-xiaolu.mjs) 里，想改直接改。
 
 白鹭主题下 Claude Code 的回复（配 [prismantis](https://github.com/NahumLitvin/prismantis) 插件）：
 
@@ -87,7 +115,7 @@ bash install.sh
 
 脚本做五件事，已有的文件内容不同就先备份到 `~/.claude/kit-backup-<时间>/`：
 
-1. Claude Code：主题、小鹭状态栏脚本、白鹭外观 mod、两个安全钩子脚本放进 `~/.claude/`；`settings.json` 是合并，你原有的键保留，包里有的键以包里为准。
+1. Claude Code：主题、小鹭状态栏脚本、白鹭外观 mod、四个钩子脚本、`todo-and-reminders` skill 放进 `~/.claude/`；`settings.json` 是合并，你原有的键保留，包里有的键以包里为准。
 2. iTerm2：白鹭描述文件放进 DynamicProfiles，配色和小鹭背景图放进 `~/.config/iterm2-bailu/`。
 3. zsh：`~/.config/cc-kit/kit.zsh`，并在 `~/.zshrc` 末尾加一行 source。
 4. 插件：联网装 claude-hud、prismantis、last30days 三个；没网就加 `--bundled-plugins` 用包里的副本。
@@ -118,7 +146,16 @@ bash install.sh
 - 外观：`theme: custom:bailu`、全屏界面、状态栏（小鹭加 claude-hud）、118 条转圈小提示和 689 条中文转圈动词。
 - 模型：默认 `fable`，子 agent 用 `claude-sonnet-5-5`，agent teams 已开。不想要就改 `model` 和 `env`。
 - 通知走 iTerm2 自带的，切走窗口才弹。
-- 钩子三类：iTerm2 的 `it2 handle-agent-hook`（更新标签页状态）、`safety_check.py`（拦危险命令）、`block_foreground_wait.py`（拦前台长时间 sleep 和轮询，让模型改用后台任务）。
+- 钩子：iTerm2 的 `it2 handle-agent-hook`（更新标签页状态），加四个拦截脚本：
+
+  | 脚本 | 拦什么 |
+  | --- | --- |
+  | `safety_check.py` | `rm -rf ~`、`mkfs`、连带删表的 SQL 这类危险命令，按 shell 规则切词，引号里的文字不误拦 |
+  | `block_foreground_wait.py` | 前台长时间 sleep、轮询循环、`gh pr checks --watch`，让模型改用后台任务 |
+  | `block_slack_send.py` | 会真的发出 Slack 消息的命令或脚本（调发消息接口、浏览器脚本里按回车或点发送）。只让 AI 存草稿，发由你自己按 |
+  | `block_applescript_date.py` | `osascript` 里用字符串造日期。有的系统区域设置下年份会变成一万多年后，提醒建出来当场过期 |
+
+  不想要哪个，就从 `settings.json` 的 `hooks.PreToolUse` 里删掉那一行。
 - 权限：只带 5 条 deny（`rm -rf /`、`sudo` 等），权限模式不动，用你自己的。
 - `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1`：切账号后开着的会话不弹「属于另一个账号」停住，配合 `--cswap` 用。
 
@@ -147,19 +184,25 @@ bash install.sh
 
 Linear 票打上 `ready-for-agent` 标签、Mac「提醒事项」到点、每天 14:00 待办检查，都会叫醒 `claude -p` 无人值守干活，干完把会话交到 iTerm2 的新标签里，出问题才发飞书。完整说明在 [`autowork/claude-autowork/README.md`](autowork/claude-autowork/README.md)。
 
-它是照作者自己的工作流写的，装之前要配自己的飞书机器人和 `lark-cli`，待办检查还要一套固定格式的待办记忆。`--autowork` 只把代码放好并跑 `./install.sh --check`，不装任何任务；配好后自己在 `~/claude-autowork` 里跑 `./install.sh`。
+它是照作者自己的工作流写的，装之前要配自己的飞书机器人和 `lark-cli`，待办检查还要一套固定格式的待办记忆。这套格式写成了 skill [`todo-and-reminders`](claude/skills/todo-and-reminders/SKILL.md)，安装脚本会放进 `~/.claude/skills/`，Claude 写待办时照它来。`--autowork` 只把代码放好并跑 `./install.sh --check`，不装任何任务；配好后自己在 `~/claude-autowork` 里跑 `./install.sh`。
 
 ## 已知情况
 
-- 安装脚本只在作者机器和一个假的家目录里跑过，没有在第二台真机上装过。开源前删掉了导入整份 iTerm2 偏好的选项，改完只做了语法检查，没有重新跑一遍。
+- 安装脚本只在作者机器和 CI 的临时家目录里跑过（[CI](.github/workflows/ci.yml) 每次提交在 macOS 上装两遍并跑小鹭和 autowork 的测试），没有在第二台真机上装过。联网装插件和 `--cswap` 这两条路 CI 不跑。
 - `--bundled-plugins` 是直接往 `installed_plugins.json` 登记，如果 `/plugin` 里看不到，就在 Claude Code 里手动装：`/plugin marketplace add jarrodwatts/claude-hud`、`NahumLitvin/prismantis`、`mvanhorn/last30days-skill`，再 `/plugin install` 对应插件。
-- claude-autowork 没有在作者以外的环境装过，开源前把路径和名字换成了通用的，测试没有重跑。
+- claude-autowork 没有在作者以外的环境真的装过任务。
 - prismantis 的补丁只对 0.54.0。装到别的版本时不打补丁，补丁原文在 `claude/plugins-config/local-patches/`。
 - 字体没装时 iTerm2 会退回系统默认等宽字体，中文会对不齐。
 
 ## 卸载
 
 把 `~/.claude/kit-backup-<时间>/` 里的 `settings.json`、`.zshrc` 拷回原处；删掉 `~/Library/Application Support/iTerm2/DynamicProfiles/白鹭.json`、`~/.config/iterm2-bailu`、`~/.config/cc-kit`、`~/.claude/statusline-xiaolu.mjs`；`/plugin` 里卸掉三个插件。装了 cswap 的跑 `cswap menubar --uninstall-service` 再 `uv tool uninstall claude-swap`；装了 autowork 任务的在它目录里跑 `./install.sh --uninstall`。
+
+## 作者的其他东西
+
+- [video-publisher-skill](https://github.com/hllqkb/video-publisher-skill)：把视频、标题和封面准备成多平台的已核验草稿，停在发布按钮前。
+- [meme-explainer-video-skill](https://github.com/hllqkb/meme-explainer-video-skill)：把一份文档做成「表情包加截图加大字」的讲解视频。
+- [bailu-theme](https://github.com/hllqkb/bailu-theme)：白鹭配色单独的仓库。
 
 ## 致谢和许可
 
@@ -171,4 +214,4 @@ Linear 票打上 `ready-for-agent` 标签、Mac「提醒事项」到点、每天
 - [prismantis](https://github.com/NahumLitvin/prismantis)（MIT，Nahum Litvin）：回复渲染，包里带 0.54.0 的副本，`hooks/render.tsx` 有两处改动。
 - [last30days-skill](https://github.com/mvanhorn/last30days-skill)（MIT，Matt Van Horn）：包里带 4.10.0 的副本。
 - 转圈动词来自 [claude-spinner-zh](https://github.com/UreMySunshine/claude-spinner-zh)（MIT），转圈小提示来自 [claude-code-spinner-tips](https://github.com/dongsheng123132/claude-code-spinner-tips)（MIT）。
-- 白鹭配色单独的仓库在 [bailu-theme](https://github.com/hllqkb/bailu-theme)。字体是[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)，不随包分发。
+- 字体是[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)，不随包分发。

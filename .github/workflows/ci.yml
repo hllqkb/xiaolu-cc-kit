@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Shell syntax
+        run: |
+          bash -n install.sh
+          zsh -n zsh/kit.zsh
+          find autowork -name '*.sh' -print0 | xargs -0 -n1 bash -n
+
+      - name: JSON, plist and Python parse
+        run: |
+          python3 -I - <<'PY'
+          import ast, json, pathlib
+          for p in list(pathlib.Path('claude').rglob('*.json')) + list(pathlib.Path('iterm2').rglob('*.json')):
+              json.loads(p.read_text(encoding='utf-8'))
+          for p in list(pathlib.Path('claude/scripts').glob('*.py')) + list(pathlib.Path('autowork').rglob('*.py')):
+              ast.parse(p.read_text(encoding='utf-8'), filename=str(p))
+          PY
+          for f in autowork/claude-autowork/launchd/*.plist; do plutil -lint "$f"; done
+
+      - name: Xiaolu status line tests
+        run: node --test tests/
+
+      - name: claude-autowork tests
+        working-directory: autowork/claude-autowork
+        run: |
+          python3 -m pip install -q pytest
+          python3 -m pytest
+
+      - name: Install into a scratch home
+        run: |
+          set -euo pipefail
+          for flags in "--no-plugins" "--bundled-plugins --no-zsh --autowork"; do
+            home="$(mktemp -d)"
+            HOME="$home" bash install.sh --dry-run $flags >/dev/null
+            HOME="$home" bash install.sh $flags
+            HOME="$home" bash install.sh $flags   # 重复运行不能坏
+            python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); assert s["theme"]=="custom:bailu" and "__HOME__" not in json.dumps(s)' "$home/.claude/settings.json"
+            test -f "$home/.claude/statusline-xiaolu.mjs"
+            test -f "$home/.claude/scripts/safety_check.py"
+            test -f "$home/.claude/skills/todo-and-reminders/SKILL.md"
+            test -f "$home/Library/Application Support/iTerm2/DynamicProfiles/白鹭.json"
+          done
+          test -f "$home/.claude/plugins/cache/prismantis/prismantis/0.54.0/hooks/render.tsx"
+          test -d "$home/claude-autowork"

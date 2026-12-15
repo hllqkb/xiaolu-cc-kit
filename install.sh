@@ -70,6 +70,7 @@ put_tree "$KIT/claude/themes" "$CLAUDE/themes"
 put "$KIT/claude/statusline-xiaolu.mjs" "$CLAUDE/statusline-xiaolu.mjs"
 put_tree "$KIT/claude/local-mods" "$CLAUDE/local-mods"
 put_tree "$KIT/claude/scripts" "$CLAUDE/scripts"
+put_tree "$KIT/claude/skills" "$CLAUDE/skills"
 put_tree "$KIT/claude/plugins-config/claude-hud" "$CLAUDE/plugins/claude-hud"
 put_tree "$KIT/claude/plugins-config/local-patches" "$CLAUDE/plugins/local-patches"
 

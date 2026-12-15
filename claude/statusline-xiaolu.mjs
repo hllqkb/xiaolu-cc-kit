@@ -9,6 +9,53 @@ import path from 'node:path';
 
 const HUD = path.join(os.homedir(), '.claude/plugins/claude-hud/statusline.mjs');
 
+// 默认台词和时间点。想改就建 ~/.claude/xiaolu.config.json（或用 XIAOLU_CONFIG 指定路径），只写要改的键，
+// 样例见仓库的 claude/xiaolu.config.example.json。配置读不了或写错了就用默认值。
+const DEFAULTS = {
+  name: '小鹭',
+  workStart: '10:30', // 这个点之后当天第一个会话说开工
+  lunch: ['12:00', '13:30'],
+  dinner: ['18:30', '19:30'],
+  night: ['01:00', '06:00'],
+  off: [], // 不想要的状态，写 lines 里的键名，比如 ["dirtyMain", "lunch"]
+  lines: {
+    quota5h: ['力竭了'],
+    contextFull: ['脑子快装满了'],
+    error: ['绷不住了，报错了'],
+    night: ['该睡啦'],
+    nightLong: ['再熬明天起不来'],
+    quotaWeek: ['这周额度快用完了'],
+    dirtyMain: ['主检出有改动，该开 worktree 了'],
+    tool: ['在跑 {tool}'],
+    contextHalf: ['有点撑了'],
+    firstOfDay: ['开工，可以可以'],
+    lunch: ['该吃午饭了'],
+    dinner: ['晚饭吃了没'],
+    idle: ['等你回来', '不急，我在这', '歇够了就接着干'],
+    working: ['认真干活中', '稳稳推进'],
+    fresh: ['元气满满', '今天也加油', '来吧，开工'],
+  },
+};
+let user = {};
+try {
+  const file = process.env.XIAOLU_CONFIG || path.join(os.homedir(), '.claude/xiaolu.config.json');
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) user = parsed;
+} catch {}
+const cfg = { ...DEFAULTS, ...user, lines: { ...DEFAULTS.lines, ...(user.lines && typeof user.lines === 'object' ? user.lines : {}) } };
+const off = new Set(Array.isArray(cfg.off) ? cfg.off : []);
+const on = (key) => !off.has(key);
+const NAME = typeof cfg.name === 'string' && cfg.name.trim() ? cfg.name.trim() : DEFAULTS.name;
+// "10:30" -> 当天第几分钟；写错了用默认值
+const toMin = (v, fallback) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v ?? ''));
+  return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : toMin(fallback);
+};
+const span = (key) => {
+  const v = Array.isArray(cfg[key]) && cfg[key].length === 2 ? cfg[key] : DEFAULTS[key];
+  return [toMin(v[0], DEFAULTS[key][0]), toMin(v[1], DEFAULTS[key][1])];
+};
+
 const input = fs.readFileSync(0, 'utf8');
 let data = {};
 try {
@@ -25,6 +72,12 @@ const durMin = (num(data?.cost?.total_duration_ms) ?? 0) / 60000;
 const now = new Date();
 const hour = now.getHours();
 const minute = now.getMinutes();
+const nowMin = hour * 60 + minute;
+// 时间段可以跨零点，比如 ["23:00", "06:00"]
+const within = (key) => {
+  const [from, to] = span(key);
+  return from <= to ? nowMin >= from && nowMin < to : nowMin >= from || nowMin < to;
+};
 
 // 同一分钟内表情和台词稳定，不同会话错开
 const seed = [...String(data?.session_id ?? '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -98,10 +151,10 @@ try { idleMin = (Date.now() - fs.statSync(data.transcript_path).mtimeMs) / 60000
 
 // 台词每 5 分钟换一句，免得总是同一句
 const say = (xs) => xs[(Math.floor(Date.now() / 300000) + seed) % xs.length];
-// 10:30 之后当天第一个会话，前 10 分钟说一句开工；标记存在临时目录，按天一个
+// workStart（默认 10:30）之后当天第一个会话，前 10 分钟说一句开工；标记存在临时目录，按天一个
 let firstOfDay = false;
 try {
-  if (hour > 10 || (hour === 10 && minute >= 30)) {
+  if (nowMin >= toMin(cfg.workStart, DEFAULTS.workStart)) {
     const day = `${now.getFullYear()}${now.getMonth() + 1}${now.getDate()}`;
     const mark = path.join(os.tmpdir(), `xiaolu-first-${day}.json`);
     const sid = String(data?.session_id ?? seed);
@@ -116,59 +169,70 @@ try {
 } catch {}
 const toolName = act.running && /^[A-Za-z0-9_]{1,12}$/.test(act.running) ? act.running : null;
 
+// 取某个状态的台词：配置里可以写一句或一组，空的、写错的用默认值；一组的每 5 分钟换一句
+const lineOf = (key) => {
+  let xs = cfg.lines[key];
+  if (typeof xs === 'string') xs = [xs];
+  if (!Array.isArray(xs)) xs = DEFAULTS.lines[key];
+  xs = xs.filter((x) => typeof x === 'string' && x.trim());
+  if (!xs.length) xs = DEFAULTS.lines[key];
+  return say(xs).replace(/[\x00-\x1f\x7f]/g, '').replace('{tool}', toolName ?? '');
+};
+
 // 从上到下第一个命中的算数
 let face;
-let line;
-if (fiveHour >= 90) {
+let key;
+if (on('quota5h') && fiveHour >= 90) {
   face = pick(['(Ｔ＿Ｔ)', '(；＿；)']);
-  line = '力竭了';
-} else if (ctx >= 80) {
+  key = 'quota5h';
+} else if (on('contextFull') && ctx >= 80) {
   face = pick(['(＞＿＜)', '(＠＿＠)']);
-  line = '脑子快装满了';
-} else if (act.errored) {
+  key = 'contextFull';
+} else if (on('error') && act.errored) {
   face = pick(['(；・ｖ・)', '(・＿・；)']);
-  line = '绷不住了，报错了';
-} else if (hour >= 1 && hour < 6) {
+  key = 'error';
+} else if (on('night') && within('night')) {
   face = '(－＿－)zzZ';
-  line = durMin >= 90 ? '再熬明天起不来' : '该睡啦';
-} else if (sevenDay >= 85) {
+  key = durMin >= 90 && on('nightLong') ? 'nightLong' : 'night';
+} else if (on('quotaWeek') && sevenDay >= 85) {
   face = pick(['(・＿・；)', '(；＿；)']);
-  line = '这周额度快用完了';
-} else if (onMain && git.dirty > 0) {
+  key = 'quotaWeek';
+} else if (on('dirtyMain') && onMain && git.dirty > 0) {
   face = pick(['(・＿・；)', '(；・ｖ・)']);
-  line = '主检出有改动，该开 worktree 了';
-} else if (toolName) {
+  key = 'dirtyMain';
+} else if (on('tool') && toolName) {
   face = pick(['(・ｏ・)ｂ', '(＾ｏ＾)／']);
-  line = `在跑 ${toolName}`;
-} else if (ctx >= 50) {
+  key = 'tool';
+} else if (on('contextHalf') && ctx >= 50) {
   face = pick(['(・＿・；)', '(；・ｖ・)']);
-  line = '有点撑了';
-} else if (firstOfDay) {
+  key = 'contextHalf';
+} else if (on('firstOfDay') && firstOfDay) {
   face = '(＾ｏ＾)／';
-  line = '开工，可以可以';
-} else if (hour === 12 || (hour === 13 && minute < 30)) {
+  key = 'firstOfDay';
+} else if (on('lunch') && within('lunch')) {
   face = '(・ｖ・)';
-  line = '该吃午饭了';
-} else if ((hour === 18 && minute >= 30) || hour === 19 && minute < 30) {
+  key = 'lunch';
+} else if (on('dinner') && within('dinner')) {
   face = '(・ｖ・)';
-  line = '晚饭吃了没';
-} else if (idleMin >= 30) {
+  key = 'dinner';
+} else if (on('idle') && idleMin >= 30) {
   face = pick(['(－ｖ－)', '(－＿－)']);
-  line = say(['等你回来', '不急，我在这', '歇够了就接着干']);
+  key = 'idle';
 } else if (ctx >= 20) {
   face = pick(['(・ｖ・)', '(・ｏ・)ｂ']);
-  line = say(['认真干活中', '稳稳推进']);
+  key = 'working';
 } else {
   face = pick(['(＾ｖ＾)', '(＾ｏ＾)／']);
-  line = say(['元气满满', '今天也加油', '来吧，开工']);
+  key = 'fresh';
 }
+const line = lineOf(key);
 
 const rgb = (r, g, b, s) => `\x1b[38;2;${r};${g};${b}m${s}\x1b[0m`;
-const xiaolu = `${rgb(170, 83, 59, '小鹭')} ${rgb(52, 53, 46, face)} ${rgb(107, 107, 97, line)}`;
+const xiaolu = `${rgb(170, 83, 59, NAME)} ${rgb(52, 53, 46, face)} ${rgb(107, 107, 97, line)}`;
 
 // 显示宽度：全角和汉字算 2 列，其余算 1 列
 const width = (s) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e7f ? 2 : 1), 0);
-const reserved = width(`小鹭 ${face} ${line}`) + 2;
+const reserved = width(`${NAME} ${face} ${line}`) + 2;
 
 const env = { ...process.env };
 const columns = Number.parseInt(env.COLUMNS ?? '', 10);

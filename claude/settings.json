@@ -979,9 +979,26 @@
           {
             "command": "python3 __HOME__/.claude/scripts/block_foreground_wait.py",
             "type": "command"
+          },
+          {
+            "command": "python3 __HOME__/.claude/scripts/block_slack_send.py",
+            "type": "command"
+          },
+          {
+            "command": "python3 __HOME__/.claude/scripts/block_applescript_date.py",
+            "type": "command"
           }
         ],
         "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "python3 __HOME__/.claude/scripts/block_slack_send.py",
+            "type": "command"
+          }
+        ],
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit"
       },
       {
         "hooks": [
